@@ -25,6 +25,12 @@ namespace Photon.Voice.Unity
         private static extern int PhotonVoice_WebAudioAudioOut_SetSpatialBlend(int handle, double x);
 
         [DllImport(lib_name, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+        private static extern int PhotonVoice_WebAudioAudioOut_SetRefDistance(int handle, double x);
+
+        [DllImport(lib_name, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
+        private static extern int PhotonVoice_WebAudioAudioOut_SetMaxDistance(int handle, double x);
+
+        [DllImport(lib_name, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
         private static extern int PhotonVoice_WebAudioAudioOut_SetListenerPosition(int handle, double x, double y, double z);
 
         [DllImport(lib_name, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
@@ -123,6 +129,30 @@ namespace Photon.Voice.Unity
                 if (PhotonVoice_WebAudioAudioOut_SetSpatialBlend(handle, x) == 0)
                 {
                     spatialBlend = x;
+                }
+            }
+        }
+
+        private double refDistance = 1; // default PannerNode.refDistance
+        public void SetRefDistance(double x)
+        {
+            if (refDistance != x)
+            {
+                if (PhotonVoice_WebAudioAudioOut_SetRefDistance(handle, x) == 0)
+                {
+                    refDistance = x;
+                }
+            }
+        }
+
+        private double maxDistance = 10000; // default PannerNode.maxDistance
+        public void SetMaxDistance(double x)
+        {
+            if (maxDistance != x)
+            {
+                if (PhotonVoice_WebAudioAudioOut_SetMaxDistance(handle, x) == 0)
+                {
+                    maxDistance = x;
                 }
             }
         }

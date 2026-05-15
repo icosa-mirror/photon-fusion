@@ -54,7 +54,7 @@ namespace Photon.Voice.Unity
             /// <summary>Send audio output to Unity and afterwards re-route the output of the Unity audio mixer to the Sony audio output APIs.
             // <remarks>This enables support for using Unity AudioMixer on PlayStation, but requires the app to
             // <remarks>- specify an AudioMixer as the output for the AudioSource component of your Photon Voice Speaker prefab
-           // <remarks>- to add the 'RouteOutputToSonyPSNativeAPI' effect from AudioPluginPhotonVoice to that AudioMixer
+            // <remarks>- to add the 'RouteOutputToSonyPSNativeAPI' effect from AudioPluginPhotonVoice to that AudioMixer
             AudioPluginPhotonVoice,
             /// <summary>The default value is PhotonVoiceAudioOutputPlugin
             Default = PhotonVoiceAudioOutputPlugin
@@ -118,17 +118,14 @@ namespace Photon.Voice.Unity
         /// </remarks>
         public int PlayDelay
         {
-            get => this.playDelayConfig.Low;
+            get => this.playDelayConfig.Delay;
             set
             {
-                var l = value;
-                var h = value; // rely on automatic tolerance value
-                var m = 1000; // as in PlayDelayConfig.Default
-                if (this.playDelayConfig.Low != l || this.playDelayConfig.High != h || this.playDelayConfig.Max != m)
+                var x = this.playDelayConfig;
+                x.Delay = value;
+                if (!x.Equals(playDelayConfig))
                 {
-                    this.playDelayConfig.Low = l;
-                    this.playDelayConfig.High = h;
-                    this.playDelayConfig.Max = m;
+                    this.playDelayConfig = x;
                     this.RestartPlayback();
                 }
             }
@@ -166,7 +163,7 @@ namespace Photon.Voice.Unity
             if(OutputPlugin == AudioOutputPlugin.PhotonVoiceAudioOutputPlugin)
             {
                 this.Logger.Log(LogLevel.Info, "sending output to PlayStationAudioOut.");
-                return new Photon.Voice.PlayStation.PlayStationAudioOut(this.PlayStationUserID);
+                return new Photon.Voice.PlayStation.PlayStationAudioOut(this.PlayStationUserID, this.GetComponent<AudioSource>());
             }
             else
             {
@@ -181,7 +178,11 @@ namespace Photon.Voice.Unity
             webOut = new WebAudioAudioOut(this.playDelayConfig, initSpatialBlend, this.Logger, string.Empty, true);
             if (initSpatialBlend > 0)
             {
+                #if UNITY_6000_0_OR_NEWER
+                var al = FindFirstObjectByType<AudioListener>();
+                #else
                 var al = FindObjectOfType<AudioListener>();
+                #endif
                 if (al != null)
                 {
                     webOutListenerTransform = al.gameObject.transform;
@@ -309,6 +310,8 @@ namespace Photon.Voice.Unity
             if (webOutAudioSource != null)
             {
                 webOut.SetVolume(webOutAudioSource.volume);
+                webOut.SetRefDistance(webOutAudioSource.minDistance);
+                webOut.SetMaxDistance(webOutAudioSource.maxDistance);
 
                 // spatialBlend is needed only in 3D mode
                 if (webOutListenerTransform != null)

@@ -86,6 +86,17 @@ namespace Photon.Voice
 #endif
         }
 
+#if UNITY_5_3_OR_NEWER // #if UNITY
+        public static IAudioOut<float> CreateUnityAudioOut(UnityEngine.AudioSource audioSource, AudioOutDelayControl.PlayDelayConfig playDelayConfig, ILogger logger, string logPrefix, bool debugInfo)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR // allows non-WebGL workflow in Editor
+            return new Photon.Voice.Unity.WebAudioAudioOut(playDelayConfig, 0, logger, logPrefix, debugInfo);
+#else
+            return new Photon.Voice.Unity.UnityAudioOut(audioSource, playDelayConfig, logger, logPrefix, debugInfo);
+#endif
+        }
+#endif // UNITY_5_3_OR_NEWER 
+
 #if PHOTON_VOICE_VIDEO_ENABLE
         static public IDeviceEnumerator CreateVideoInEnumerator(ILogger logger)
         {
@@ -155,7 +166,11 @@ namespace Photon.Voice
         {
             // native platform-specific recorders
 #if UNITY_ANDROID && !UNITY_EDITOR
+#if PHOTON_VOICE_VIDEO_ANDROID_JAVA_API
             return new Unity.AndroidVideoRecorderSurfaceView(logger, info, camDevice.IDString, onReady);
+#else
+            return new Unity.AndroidNDKVideoRecorderSurfaceView(logger, info, camDevice.IDString, onReady);
+#endif
 #elif (UNITY_IOS || UNITY_VISIONOS) && !UNITY_EDITOR
             if (info.Codec == Codec.VideoH264)
             {
@@ -237,7 +252,11 @@ namespace Photon.Voice
         static public IVideoRecorder CreateVideoRecorderUnityTexture(ILogger logger, VoiceInfo info, DeviceInfo camDevice, Action<IVideoRecorder> onReady)
         {
 #if UNITY_ANDROID && !UNITY_EDITOR
+#if PHOTON_VOICE_VIDEO_ANDROID_JAVA_API
             return new Unity.AndroidVideoRecorderUnityTexture(logger, info, camDevice.IDString, onReady);
+#else
+            return new Unity.AndroidNDKVideoRecorderUnityTexture(logger, info, camDevice.IDString, onReady);
+#endif
 #elif (UNITY_IOS || UNITY_VISIONOS) && !UNITY_EDITOR
             if (info.Codec == Codec.VideoH264)
             {
@@ -302,5 +321,5 @@ namespace Photon.Voice
         }
 #endif // UNITY_5_3_OR_NEWER
 #endif // PHOTON_VOICE_VIDEO_ENABLE
-        }
     }
+}
