@@ -132,6 +132,15 @@ namespace Photon.Voice.Fusion.Demo
         void INetworkRunnerCallbacks.OnSceneLoadStart(NetworkRunner runner)
         {
         }
+
+#if FUSION_2_1_OR_NEWER
+        void INetworkRunnerCallbacks.OnReliableDataReceived(NetworkRunner runner, PlayerRef player, ReliableKey key, ReadOnlySpan<byte> data){} 
+#elif FUSION2
+        void INetworkRunnerCallbacks.OnReliableDataReceived(NetworkRunner runner, PlayerRef player, ReliableKey reliableKey, ArraySegment<byte> data){}
+#else
+        void INetworkRunnerCallbacks.OnReliableDataReceived(NetworkRunner runner, PlayerRef player, ArraySegment<byte> data){}
+#endif
+    
 #if FUSION2
 
         public void OnObjectExitAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player)
@@ -142,15 +151,7 @@ namespace Photon.Voice.Fusion.Demo
         {
         }
 
-        void INetworkRunnerCallbacks.OnReliableDataReceived(NetworkRunner runner, PlayerRef player, ReliableKey reliableKey, ArraySegment<byte> data)
-        {
-        }
-
         void INetworkRunnerCallbacks.OnReliableDataProgress(NetworkRunner runner, PlayerRef player, ReliableKey reliableKey, float progress)
-        {
-        }
-#else
-        void INetworkRunnerCallbacks.OnReliableDataReceived(NetworkRunner runner, PlayerRef player, ArraySegment<byte> data)
         {
         }
 #endif
